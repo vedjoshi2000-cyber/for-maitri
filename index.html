@@ -30,6 +30,24 @@
     🎵 Play Music
   </button>
 
+  <!-- Opening Song Prompt (ensures reliable music playback on mobile & desktop) -->
+  <div class="song-intro-overlay" id="song-intro" role="dialog" aria-modal="true" aria-labelledby="song-intro-title">
+    <div class="song-intro-card">
+      <div class="song-intro-icon" aria-hidden="true">🎶</div>
+      <p class="eyebrow">Before we start</p>
+      <h2 class="section-title" id="song-intro-title">Hey Maitri, want to hear a song?</h2>
+      <p class="section-subtitle">Turn your sound on for the full vibe ✨</p>
+      <div class="song-intro-actions">
+        <button type="button" class="btn btn-primary" id="btn-play-song">
+          Yes, play it! 🎵
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-skip-song">
+          No, keep it quiet
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Soft floating background atmosphere -->
   <div class="bg-atmosphere" aria-hidden="true">
     <div class="bg-orb orb-1"></div>

@@ -105,6 +105,33 @@
   const sadAudio = document.getElementById("sad-audio");
   const bgMusic = document.getElementById("bg-music");
   const musicToggle = document.getElementById("music-toggle");
+  const songIntro = document.getElementById("song-intro");
+  const btnPlaySong = document.getElementById("btn-play-song");
+  const btnSkipSong = document.getElementById("btn-skip-song");
+
+  function closeSongIntro() {
+    if (!songIntro) return;
+    songIntro.classList.add("is-hiding");
+    setTimeout(() => {
+      songIntro.hidden = true;
+    }, 320);
+  }
+
+  if (btnPlaySong) {
+    btnPlaySong.addEventListener("click", () => {
+      state.musicMuted = false;
+      startBgMusic();
+      closeSongIntro();
+    });
+  }
+
+  if (btnSkipSong) {
+    btnSkipSong.addEventListener("click", () => {
+      state.musicMuted = true;
+      updateMusicToggleUI();
+      closeSongIntro();
+    });
+  }
 
   function updateMusicToggleUI() {
     if (!musicToggle) return;
@@ -615,6 +642,11 @@
     if (event.key !== "Enter") return;
     const tag = document.activeElement?.tagName;
     if (tag === "BUTTON" || tag === "A") return;
+
+    if (songIntro && !songIntro.hidden) {
+      btnPlaySong?.click();
+      return;
+    }
 
     if (state.currentStep === 1) {
       btnYes.click();
