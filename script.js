@@ -508,8 +508,9 @@
       playCryingSound();
     }
 
-    const scale = Math.min(1 + state.noClicks * 0.09, 1.45);
-    btnYes.style.transform = `scale(${scale})`;
+    const scale = Math.min(1 + state.noClicks * 0.1, 1.45);
+    btnYes.style.fontSize = `${scale}rem`;
+    btnYes.style.padding = `${Math.round(12 * scale)}px ${Math.round(24 * scale)}px`;
 
     if (state.noClicks >= 3) {
       btnNo.textContent = "Still No? 😭";
@@ -529,7 +530,8 @@
     cryingVideoBox.hidden = true;
     startBgMusic();
     fireConfetti(false);
-    btnYes.style.transform = "";
+    btnYes.style.fontSize = "";
+    btnYes.style.padding = "";
     goToStep(2);
   });
 
