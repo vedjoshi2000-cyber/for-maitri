@@ -68,6 +68,8 @@
     noClicks: 0,
     saidYes: false,
     noNotificationSent: false,
+    musicMuted: false,
+    musicStarted: false,
     selectedDate: null,
     selectedTime: "",
     customTime: "",
@@ -101,6 +103,57 @@
   const cryingVideoBox = document.getElementById("crying-video-box");
   const cryingVideo = document.getElementById("crying-video");
   const sadAudio = document.getElementById("sad-audio");
+  const bgMusic = document.getElementById("bg-music");
+  const musicToggle = document.getElementById("music-toggle");
+
+  function updateMusicToggleUI() {
+    if (!musicToggle) return;
+    const isPlaying = Boolean(bgMusic && !bgMusic.paused && !state.musicMuted);
+    musicToggle.textContent = isPlaying ? "🎵 Music On" : "🔇 Music Off";
+    musicToggle.setAttribute("aria-pressed", String(isPlaying));
+  }
+
+  function startBgMusic() {
+    if (!bgMusic || state.musicMuted) return;
+    // Don't overlap with sadAudio when crying video is active
+    if (sadAudio && !sadAudio.paused) return;
+    bgMusic.volume = 0.45;
+    bgMusic
+      .play()
+      .then(() => {
+        state.musicStarted = true;
+        updateMusicToggleUI();
+      })
+      .catch(() => {
+        updateMusicToggleUI();
+      });
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (!bgMusic) return;
+      if (bgMusic.paused || state.musicMuted) {
+        state.musicMuted = false;
+        startBgMusic();
+      } else {
+        state.musicMuted = true;
+        bgMusic.pause();
+        updateMusicToggleUI();
+      }
+    });
+  }
+
+  // Start background music on first user interaction anywhere on the page
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      if (!state.musicStarted && !state.musicMuted) {
+        startBgMusic();
+      }
+    },
+    { passive: true }
+  );
 
   const dateGrid = document.getElementById("date-grid");
   const btnBack1 = document.getElementById("btn-back-1");
@@ -405,6 +458,10 @@
 
     if (state.noClicks > 3) {
       cryingVideoBox.hidden = false;
+      if (bgMusic && !bgMusic.paused) {
+        bgMusic.pause();
+        updateMusicToggleUI();
+      }
       if (cryingVideo) {
         cryingVideo.muted = true;
         cryingVideo.currentTime = 0;
@@ -420,6 +477,7 @@
         notifyNoAfterVideo();
       }
     } else {
+      startBgMusic();
       playCryingSound();
     }
 
@@ -442,6 +500,7 @@
       sadAudio.currentTime = 0;
     }
     cryingVideoBox.hidden = true;
+    startBgMusic();
     fireConfetti(false);
     btnYes.style.transform = "";
     goToStep(2);
