@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Maitri ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script
+    src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"
+    defer
+  ></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Soft floating background atmosphere -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="floating-hearts" id="floating-hearts"></div>
+  </div>
+
+  <!-- Desktop / Laptop decorative Polaroids around the main card -->
+  <div class="ambient-polaroids" aria-hidden="true">
+    <figure class="ambient-polaroid p-top-left">
+      <img src="photos/IMG_20261021_221203_269_1.jpg" alt="" />
+      <figcaption>always smiling ✨</figcaption>
+    </figure>
+    <figure class="ambient-polaroid p-mid-left">
+      <img src="photos/Snapchat-1700338311.jpg" alt="" />
+      <figcaption>favorite person 💕</figcaption>
+    </figure>
+    <figure class="ambient-polaroid p-top-right">
+      <img src="photos/IMG_20261213_202342_121.jpg" alt="" />
+      <figcaption>cutest vibe 🌸</figcaption>
+    </figure>
+    <figure class="ambient-polaroid p-mid-right">
+      <img src="photos/IMG_20261221_042926.jpg" alt="" />
+      <figcaption>us soon? 🥹</figcaption>
+    </figure>
+  </div>
+
+  <main class="page-wrapper">
+    <div class="main-card" role="region" aria-live="polite">
+      <!-- Progress indicator (shown on steps 2-4) -->
+      <div class="step-indicator" id="step-indicator" hidden>
+        <span class="step-dot" data-step="1"></span>
+        <span class="step-dot" data-step="2"></span>
+        <span class="step-dot" data-step="3"></span>
+        <span class="step-dot" data-step="4"></span>
+        <span class="step-dot" data-step="5"></span>
+      </div>
+
+      <!-- STEP 1: The Ask -->
+      <section class="step-section is-active" id="step-1" aria-labelledby="ask-heading">
+        <div class="polaroid-stack-wrapper">
+          <button
+            type="button"
+            class="polaroid-stack"
+            id="polaroid-stack"
+            aria-label="Tap to flip through our photos"
+            title="Tap to see next photo"
+          >
+            <div class="polaroid-card stack-back-2">
+              <img src="photos/Snapchat-1123621602.jpg" alt="Maitri photo" />
+            </div>
+            <div class="polaroid-card stack-back-1">
+              <img src="photos/Snapchat-195071762.jpg" alt="Maitri photo" />
+            </div>
+            <div class="polaroid-card stack-front" id="stack-front-card">
+              <img
+                id="stack-front-img"
+                src="photos/IMG_20261021_221203_269.jpg"
+                alt="Maitri"
+              />
+              <span class="polaroid-caption" id="stack-caption">tap me for more ✨</span>
+            </div>
+          </button>
+        </div>
+
+        <p class="eyebrow">A tiny question for you</p>
+        <h1 class="hero-title" id="ask-heading">
+          Hey Maitri, will you go on a date with me?
+        </h1>
+
+        <!-- Playful sad reaction box (appears when No is clicked) -->
+        <div class="sad-reaction" id="sad-reaction" hidden>
+          <div class="sad-emoji" id="sad-emoji" aria-hidden="true">🥺</div>
+          <p class="sad-text" id="sad-text">Are you sure? Please?</p>
+        </div>
+
+        <!-- Crying video (appears if No is clicked more than 3 times) -->
+        <div class="crying-video-box" id="crying-video-box" hidden>
+          <video
+            id="crying-video"
+            src="media/crying.mp4"
+            playsinline
+            preload="auto"
+          ></video>
+          <p class="crying-video-caption">Live footage of me right now 😭💔</p>
+        </div>
+
+        <div class="ask-actions" id="ask-actions">
+          <button type="button" class="btn btn-yes" id="btn-yes">
+            Yes! ❤️
+          </button>
+          <button type="button" class="btn btn-no" id="btn-no">
+            No 😢
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Date Selection -->
+      <section class="step-section" id="step-2" aria-labelledby="date-heading" hidden>
+        <p class="eyebrow">Yay!! Now let's plan it</p>
+        <h2 class="section-title" id="date-heading">Which day works best for you?</h2>
+        <p class="section-subtitle">Pick any day from Jan 21 to Jan 29, 2027</p>
+
+        <div class="date-grid" id="date-grid" role="radiogroup" aria-label="Available dates in January 2027">
+          <!-- Populated by script.js -->
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost" id="btn-back-1">
+            ← Back
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-next-date" disabled>
+            Next →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Time & Place in Surat -->
+      <section class="step-section" id="step-3" aria-labelledby="time-place-heading" hidden>
+        <p class="eyebrow">When &amp; Where in Surat 📍</p>
+        <h2 class="section-title" id="time-place-heading">Pick a time &amp; spot in Surat</h2>
+        <p class="section-subtitle">Choose what feels best — or type your own favorite place!</p>
+
+        <div class="subsection-block">
+          <p class="subsection-label">⏰ What time works best?</p>
+          <div class="time-grid" id="time-grid" role="radiogroup" aria-label="Preferred time">
+            <!-- Populated by script.js -->
+          </div>
+          <input
+            type="text"
+            id="custom-time"
+            class="text-input"
+            placeholder="Or type a specific time (e.g., 6:15 PM)..."
+            maxlength="80"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="subsection-block">
+          <p class="subsection-label">📍 Where in Surat should we go?</p>
+          <div class="place-grid" id="place-grid" role="radiogroup" aria-label="Date spots in Surat">
+            <!-- Populated by script.js -->
+          </div>
+          <input
+            type="text"
+            id="custom-place"
+            class="text-input"
+            placeholder="Or type your favorite café / spot in Surat..."
+            maxlength="140"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost" id="btn-back-to-date">
+            ← Back
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-next-time-place" disabled>
+            Next →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: What Should I Bring? -->
+      <section class="step-section" id="step-4" aria-labelledby="bring-heading" hidden>
+        <p class="eyebrow">Almost there ✨</p>
+        <h2 class="section-title" id="bring-heading">What should I bring on our date?</h2>
+        <p class="section-subtitle">Pick as many as you want (no wrong answers!)</p>
+
+        <div class="chips-grid" id="chips-grid" role="group" aria-label="Things to bring">
+          <!-- Populated by script.js -->
+        </div>
+
+        <div class="custom-note-group">
+          <label for="custom-note" class="input-label">
+            Anything else you'd like? (optional)
+          </label>
+          <input
+            type="text"
+            id="custom-note"
+            class="text-input"
+            placeholder="e.g., iced matcha, dark chocolate, your cute smile..."
+            maxlength="200"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost" id="btn-back-to-place">
+            ← Back
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-confirm">
+            Confirm Date ❤️
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 5: Confirmation Screen -->
+      <section class="step-section" id="step-5" aria-labelledby="confirm-heading" hidden>
+        <div class="confirm-badge" aria-hidden="true">💖</div>
+        <p class="eyebrow">Officially booked</p>
+        <h2 class="section-title" id="confirm-heading">It's a date, Maitri!</h2>
+        <p class="section-subtitle" id="delivery-status">
+          I've got all your picks — counting down the days already!
+        </p>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <span class="summary-label">📅 When</span>
+            <span class="summary-value" id="summary-date">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">⏰ Time</span>
+            <span class="summary-value" id="summary-time">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">📍 Where (Surat)</span>
+            <span class="summary-value" id="summary-place">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">🎁 Bringing</span>
+            <span class="summary-value" id="summary-bring">—</span>
+          </div>
+          <div class="summary-row" id="summary-note-row" hidden>
+            <span class="summary-label">💌 Special Note</span>
+            <span class="summary-value" id="summary-note">—</span>
+          </div>
+        </div>
+
+        <!-- Mini Polaroid Gallery Strip -->
+        <div class="confirm-gallery" aria-label="Our photo memories">
+          <figure class="mini-polaroid tilt-left">
+            <img src="photos/IMG_20261221_042619.jpg" alt="Memory 1" />
+          </figure>
+          <figure class="mini-polaroid tilt-center">
+            <img src="photos/Snapchat-656997305.jpg" alt="Memory 2" />
+          </figure>
+          <figure class="mini-polaroid tilt-right">
+            <img src="photos/Snapchat-846763299.jpg" alt="Memory 3" />
+          </figure>
+          <figure class="mini-polaroid tilt-left-2">
+            <img src="photos/IMG_20261021_221203_497_3.jpg" alt="Memory 4" />
+          </figure>
+        </div>
+
+        <div class="confirm-actions">
+          <a
+            id="btn-whatsapp"
+            class="btn btn-whatsapp"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Send on WhatsApp 💬
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

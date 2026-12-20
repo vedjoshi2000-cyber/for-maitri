@@ -1,0 +1,577 @@
+(() => {
+  "use strict";
+
+  const WEB3FORMS_URL = "https://api.web3forms.com/submit";
+  const WEB3FORMS_KEY = "65e6d351-a37f-4ff7-a2d5-6b64b695b5ab";
+
+  // Curated photos for the interactive Polaroid stack on Step 1
+  const STACK_PHOTOS = [
+    { src: "photos/IMG_20261021_221203_269.jpg", caption: "tap me for more ✨" },
+    { src: "photos/Snapchat-1123621602.jpg", caption: "this smile ❤️" },
+    { src: "photos/Snapchat-195071762.jpg", caption: "my favorite ✨" },
+    { src: "photos/Snapchat-1606685606.jpg", caption: "main character 🌸" },
+    { src: "photos/Snapchat-1666434332.jpg", caption: "10/10 vibe 💕" },
+  ];
+
+  // Strict date range: January 21, 2027 to January 29, 2027
+  const AVAILABLE_DATES = [
+    { id: "2027-01-21", day: "Thu", label: "Jan 21", full: "Thu, Jan 21, 2027" },
+    { id: "2027-01-22", day: "Fri", label: "Jan 22", full: "Fri, Jan 22, 2027" },
+    { id: "2027-01-23", day: "Sat", label: "Jan 23", full: "Sat, Jan 23, 2027" },
+    { id: "2027-01-24", day: "Sun", label: "Jan 24", full: "Sun, Jan 24, 2027" },
+    { id: "2027-01-25", day: "Mon", label: "Jan 25", full: "Mon, Jan 25, 2027" },
+    { id: "2027-01-26", day: "Tue", label: "Jan 26", full: "Tue, Jan 26, 2027" },
+    { id: "2027-01-27", day: "Wed", label: "Jan 27", full: "Wed, Jan 27, 2027" },
+    { id: "2027-01-28", day: "Thu", label: "Jan 28", full: "Thu, Jan 28, 2027" },
+    { id: "2027-01-29", day: "Fri", label: "Jan 29", full: "Fri, Jan 29, 2027" },
+  ];
+
+  const TIME_OPTIONS = [
+    { id: "Morning Coffee (10:30 AM)", icon: "☀️", label: "Morning", sub: "10:30 AM" },
+    { id: "Lunch Date (1:00 PM)", icon: "🍝", label: "Lunch", sub: "1:00 PM" },
+    { id: "Evening / Golden Hour (5:00 PM)", icon: "🌅", label: "Evening", sub: "5:00 PM" },
+    { id: "Dinner Date (7:30 PM)", icon: "🌙", label: "Dinner", sub: "7:30 PM" },
+    { id: "Late Night Drive / Dessert (9:30 PM)", icon: "🍦", label: "Late Night", sub: "9:30 PM" },
+    { id: "Flexible — You Pick!", icon: "✨", label: "Flexible", sub: "Anytime" },
+  ];
+
+  const SURAT_PLACE_OPTIONS = [
+    { id: "Cozy Café in Piplod / Vesu", icon: "☕", label: "Piplod / Vesu Café", sub: "Coffee & talks" },
+    { id: "Dumas Beach Sunset", icon: "🌊", label: "Dumas Beach", sub: "Sunset walk" },
+    { id: "VR Mall / Food & Fun", icon: "🛍️", label: "VR Mall", sub: "Food & hangout" },
+    { id: "Dinner in Adajan / Dumas Rd", icon: "🍽️", label: "Adajan / Dumas Rd", sub: "Dinner spot" },
+    { id: "Tapi Riverfront Walk", icon: "🌿", label: "Tapi Riverfront", sub: "Breezy walk" },
+    { id: "Surprise Me in Surat!", icon: "🎁", label: "Surprise Me", sub: "Anywhere in Surat" },
+  ];
+
+  const BRING_OPTIONS = [
+    { id: "Flowers", icon: "💐", label: "Flowers" },
+    { id: "Chocolates", icon: "🍫", label: "Chocolates" },
+    { id: "Coffee/Snacks", icon: "☕", label: "Coffee / Snacks" },
+    { id: "A Polaroid Camera", icon: "📸", label: "A Polaroid Camera" },
+    { id: "Just Yourself", icon: "🥰", label: "Just Yourself" },
+    { id: "Surprise Me", icon: "🎁", label: "Surprise Me" },
+  ];
+
+  const SAD_REACTIONS = [
+    { emoji: "🥺", text: "Are you sure? Please?" },
+    { emoji: "😢", text: "Wait... think about the snacks though!" },
+    { emoji: "😭", text: "My heart is literally doing this rn 💔" },
+    { emoji: "😿", text: "Pretty please with a cherry on top?" },
+    { emoji: "🫠", text: "Okay you're just testing the button now..." },
+    { emoji: "🥹", text: "I promise it'll be the cutest date ever!" },
+  ];
+
+  const state = {
+    currentStep: 1,
+    photoIndex: 0,
+    noClicks: 0,
+    saidYes: false,
+    noNotificationSent: false,
+    selectedDate: null,
+    selectedTime: "",
+    customTime: "",
+    selectedPlace: "",
+    customPlace: "",
+    selectedBring: new Set(),
+    customNote: "",
+    isSubmitting: false,
+  };
+
+  // DOM Elements
+  const stepIndicator = document.getElementById("step-indicator");
+  const stepDots = Array.from(document.querySelectorAll(".step-dot"));
+  const stepSections = {
+    1: document.getElementById("step-1"),
+    2: document.getElementById("step-2"),
+    3: document.getElementById("step-3"),
+    4: document.getElementById("step-4"),
+    5: document.getElementById("step-5"),
+  };
+
+  const polaroidStack = document.getElementById("polaroid-stack");
+  const stackFrontImg = document.getElementById("stack-front-img");
+  const stackCaption = document.getElementById("stack-caption");
+
+  const btnYes = document.getElementById("btn-yes");
+  const btnNo = document.getElementById("btn-no");
+  const sadReaction = document.getElementById("sad-reaction");
+  const sadEmoji = document.getElementById("sad-emoji");
+  const sadText = document.getElementById("sad-text");
+  const cryingVideoBox = document.getElementById("crying-video-box");
+  const cryingVideo = document.getElementById("crying-video");
+
+  const dateGrid = document.getElementById("date-grid");
+  const btnBack1 = document.getElementById("btn-back-1");
+  const btnNextDate = document.getElementById("btn-next-date");
+
+  const timeGrid = document.getElementById("time-grid");
+  const customTimeInput = document.getElementById("custom-time");
+  const placeGrid = document.getElementById("place-grid");
+  const customPlaceInput = document.getElementById("custom-place");
+  const btnBackToDate = document.getElementById("btn-back-to-date");
+  const btnNextTimePlace = document.getElementById("btn-next-time-place");
+
+  const chipsGrid = document.getElementById("chips-grid");
+  const customNoteInput = document.getElementById("custom-note");
+  const btnBackToPlace = document.getElementById("btn-back-to-place");
+  const btnConfirm = document.getElementById("btn-confirm");
+
+  const summaryDate = document.getElementById("summary-date");
+  const summaryTime = document.getElementById("summary-time");
+  const summaryPlace = document.getElementById("summary-place");
+  const summaryBring = document.getElementById("summary-bring");
+  const summaryNoteRow = document.getElementById("summary-note-row");
+  const summaryNote = document.getElementById("summary-note");
+  const deliveryStatus = document.getElementById("delivery-status");
+  const btnWhatsapp = document.getElementById("btn-whatsapp");
+
+  // AudioContext singleton (initialized/resumed inside user gesture)
+  let audioCtx = null;
+
+  /**
+   * Plays a cute, comical cartoon "wah-wah-waaah" crying sound effect
+   * synchronously inside a click/tap handler so mobile & desktop browsers allow it.
+   */
+  function playCryingSound() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const notes = [
+        { start: 0.0, dur: 0.16, fStart: 520, fEnd: 430 },
+        { start: 0.18, dur: 0.16, fStart: 470, fEnd: 370 },
+        { start: 0.36, dur: 0.42, fStart: 410, fEnd: 240 },
+      ];
+
+      notes.forEach((n) => {
+        const osc = audioCtx.createOscillator();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(n.fStart, now + n.start);
+        osc.frequency.exponentialRampToValueAtTime(n.fEnd, now + n.start + n.dur);
+
+        // Subtle crying vibrato
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(9, now + n.start);
+        lfoGain.gain.setValueAtTime(14, now + n.start);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        gain.gain.setValueAtTime(0.001, now + n.start);
+        gain.gain.linearRampToValueAtTime(0.22, now + n.start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + n.start);
+        lfo.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+        lfo.stop(now + n.start + n.dur + 0.02);
+      });
+    } catch {
+      // Fail silently if Web Audio is unavailable
+    }
+  }
+
+  function fireConfetti(big = false) {
+    if (typeof window.confetti !== "function") return;
+    const colors = ["#e2496a", "#f48fb1", "#ffd1dc", "#f3c6a5", "#ffffff"];
+
+    window.confetti({
+      particleCount: big ? 110 : 75,
+      spread: big ? 95 : 70,
+      origin: { y: 0.62 },
+      colors,
+    });
+
+    if (big) {
+      setTimeout(() => {
+        window.confetti({
+          particleCount: 55,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.65 },
+          colors,
+        });
+        window.confetti({
+          particleCount: 55,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.65 },
+          colors,
+        });
+      }, 220);
+    }
+  }
+
+  function goToStep(stepNumber) {
+    state.currentStep = stepNumber;
+
+    Object.entries(stepSections).forEach(([num, section]) => {
+      const active = Number(num) === stepNumber;
+      section.hidden = !active;
+      section.classList.toggle("is-active", active);
+    });
+
+    if (stepNumber >= 2 && stepNumber <= 4) {
+      stepIndicator.hidden = false;
+      stepDots.forEach((dot) => {
+        const dotStep = Number(dot.dataset.step);
+        dot.classList.toggle("is-active", dotStep === stepNumber);
+        dot.classList.toggle("is-done", dotStep < stepNumber);
+      });
+    } else {
+      stepIndicator.hidden = true;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function initFloatingHearts() {
+    const container = document.getElementById("floating-hearts");
+    if (!container) return;
+    const symbols = ["❤️", "🌸", "✨", "💕", "🩷"];
+    const count = 12;
+
+    for (let i = 0; i < count; i += 1) {
+      const el = document.createElement("span");
+      el.className = "floating-heart";
+      el.textContent = symbols[i % symbols.length];
+      el.style.left = `${(i * 8.5 + 3) % 96}%`;
+      el.style.animationDuration = `${11 + (i % 5) * 2.5}s`;
+      el.style.animationDelay = `${-(i * 1.9)}s`;
+      el.style.fontSize = `${0.85 + (i % 3) * 0.25}rem`;
+      container.appendChild(el);
+    }
+  }
+
+  function renderDates() {
+    dateGrid.innerHTML = "";
+    AVAILABLE_DATES.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-card";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", "false");
+      btn.dataset.dateId = item.id;
+
+      btn.innerHTML = `
+        <span class="date-day">${item.day}</span>
+        <span class="date-num">${item.label}</span>
+        <span class="date-year">2027</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        state.selectedDate = item;
+        Array.from(dateGrid.children).forEach((card) => {
+          const isMatch = card.dataset.dateId === item.id;
+          card.classList.toggle("is-selected", isMatch);
+          card.setAttribute("aria-checked", String(isMatch));
+        });
+        btnNextDate.disabled = false;
+      });
+
+      dateGrid.appendChild(btn);
+    });
+  }
+
+  function getEffectiveTime() {
+    return state.customTime.trim() || state.selectedTime;
+  }
+
+  function getEffectivePlace() {
+    return state.customPlace.trim() || state.selectedPlace;
+  }
+
+  function updateTimePlaceNextButton() {
+    btnNextTimePlace.disabled = !(getEffectiveTime() && getEffectivePlace());
+  }
+
+  function renderRadioOptions(container, options, onSelect) {
+    container.innerHTML = "";
+    options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-card";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", "false");
+      btn.dataset.value = opt.id;
+      btn.innerHTML = `
+        <span class="option-icon" aria-hidden="true">${opt.icon}</span>
+        <span>${opt.label}</span>
+        <span class="option-sub">${opt.sub}</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        Array.from(container.children).forEach((card) => {
+          const isMatch = card.dataset.value === opt.id;
+          card.classList.toggle("is-selected", isMatch);
+          card.setAttribute("aria-checked", String(isMatch));
+        });
+        onSelect(opt.id);
+      });
+
+      container.appendChild(btn);
+    });
+  }
+
+  function renderBringChips() {
+    chipsGrid.innerHTML = "";
+    BRING_OPTIONS.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn";
+      btn.setAttribute("aria-pressed", "false");
+      btn.innerHTML = `
+        <span class="chip-icon" aria-hidden="true">${opt.icon}</span>
+        <span>${opt.label}</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        const selected = !state.selectedBring.has(opt.id);
+        if (selected) {
+          state.selectedBring.add(opt.id);
+        } else {
+          state.selectedBring.delete(opt.id);
+        }
+        btn.classList.toggle("is-selected", selected);
+        btn.setAttribute("aria-pressed", String(selected));
+      });
+
+      chipsGrid.appendChild(btn);
+    });
+  }
+
+  // Polaroid stack cycling
+  polaroidStack.addEventListener("click", () => {
+    state.photoIndex = (state.photoIndex + 1) % STACK_PHOTOS.length;
+    const next = STACK_PHOTOS[state.photoIndex];
+    stackFrontImg.src = next.src;
+    stackCaption.textContent = next.caption;
+  });
+
+  function notifyNoAfterVideo() {
+    if (state.noNotificationSent || state.saidYes) return;
+    state.noNotificationSent = true;
+
+    fetch(WEB3FORMS_URL, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: "Maitri said No even after the crying video 😢",
+        status: "Clicked No after crying video",
+        no_button_clicks: state.noClicks,
+      }),
+    }).catch(() => {
+      // Fail silently in background
+    });
+  }
+
+  if (cryingVideo) {
+    cryingVideo.addEventListener("ended", () => {
+      if (!state.saidYes) {
+        notifyNoAfterVideo();
+      }
+    });
+  }
+
+  // Step 1: No & Yes buttons
+  btnNo.addEventListener("click", () => {
+    state.noClicks += 1;
+
+    const reaction = SAD_REACTIONS[(state.noClicks - 1) % SAD_REACTIONS.length];
+    sadEmoji.textContent = reaction.emoji;
+    sadText.textContent = reaction.text;
+    sadReaction.hidden = false;
+
+    if (state.noClicks > 3) {
+      cryingVideoBox.hidden = false;
+      if (cryingVideo) {
+        cryingVideo.muted = false;
+        cryingVideo.currentTime = 0;
+        const playPromise = cryingVideo.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            playCryingSound();
+          });
+        }
+      }
+      if (state.noClicks > 4) {
+        notifyNoAfterVideo();
+      }
+    } else {
+      playCryingSound();
+    }
+
+    const scale = Math.min(1 + state.noClicks * 0.09, 1.45);
+    btnYes.style.transform = `scale(${scale})`;
+
+    if (state.noClicks >= 3) {
+      btnNo.textContent = "Still No? 😭";
+    }
+  });
+
+  btnYes.addEventListener("click", () => {
+    state.saidYes = true;
+    if (cryingVideo) {
+      cryingVideo.pause();
+      cryingVideo.currentTime = 0;
+    }
+    cryingVideoBox.hidden = true;
+    fireConfetti(false);
+    btnYes.style.transform = "";
+    goToStep(2);
+  });
+
+  // Step 2: Date Navigation
+  btnBack1.addEventListener("click", () => goToStep(1));
+  btnNextDate.addEventListener("click", () => {
+    if (!state.selectedDate) return;
+    goToStep(3);
+  });
+
+  // Step 3: Time & Place in Surat
+  customTimeInput.addEventListener("input", () => {
+    state.customTime = customTimeInput.value;
+    updateTimePlaceNextButton();
+  });
+
+  customPlaceInput.addEventListener("input", () => {
+    state.customPlace = customPlaceInput.value;
+    updateTimePlaceNextButton();
+  });
+
+  btnBackToDate.addEventListener("click", () => goToStep(2));
+  btnNextTimePlace.addEventListener("click", () => {
+    if (!getEffectiveTime() || !getEffectivePlace()) return;
+    goToStep(4);
+  });
+
+  // Step 4: What to bring & Submit
+  btnBackToPlace.addEventListener("click", () => goToStep(3));
+
+  async function handleConfirm() {
+    if (state.isSubmitting) return;
+    state.isSubmitting = true;
+    state.customNote = customNoteInput.value.trim();
+
+    const selectedDateText = state.selectedDate ? state.selectedDate.full : "Not selected";
+    const selectedTimeText = getEffectiveTime() || "Flexible";
+    const selectedPlaceText = getEffectivePlace() || "Surat";
+    const bringList = Array.from(state.selectedBring);
+    const whatToBringText = bringList.length > 0 ? bringList.join(", ") : "Just good vibes ✨";
+    const customNoteText = state.customNote || "None";
+
+    btnConfirm.disabled = true;
+    btnConfirm.innerHTML = `<span class="spinner" aria-hidden="true"></span> Sending...`;
+
+    let web3Success = false;
+    try {
+      const response = await fetch(WEB3FORMS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: "Maitri said YES to the date! ❤️",
+          selected_date: selectedDateText,
+          selected_time: selectedTimeText,
+          selected_place: `${selectedPlaceText} (Surat)`,
+          what_to_bring: whatToBringText,
+          custom_note: customNoteText,
+          no_button_clicks: state.noClicks,
+        }),
+      });
+      const result = await response.json();
+      web3Success = Boolean(response.ok && result && result.success);
+    } catch {
+      web3Success = false;
+    }
+
+    summaryDate.textContent = selectedDateText;
+    summaryTime.textContent = selectedTimeText;
+    summaryPlace.textContent = selectedPlaceText;
+    summaryBring.textContent = whatToBringText;
+    if (state.customNote) {
+      summaryNote.textContent = state.customNote;
+      summaryNoteRow.hidden = false;
+    } else {
+      summaryNoteRow.hidden = true;
+    }
+
+    deliveryStatus.textContent = web3Success
+      ? "Your choices were sent automatically — counting down the days already!"
+      : "It's official! Tap below if you'd like to send me your picks on WhatsApp too 💕";
+
+    const waLines = [
+      "Hey! I said YES to our date ❤️",
+      `📅 Date: ${selectedDateText}`,
+      `⏰ Time: ${selectedTimeText}`,
+      `📍 Place: ${selectedPlaceText} (Surat)`,
+      `🎁 Bring: ${whatToBringText}`,
+    ];
+    if (state.customNote) {
+      waLines.push(`💌 Note: ${state.customNote}`);
+    }
+    btnWhatsapp.href = `https://wa.me/?text=${encodeURIComponent(waLines.join("\n"))}`;
+
+    state.isSubmitting = false;
+    btnConfirm.disabled = false;
+    btnConfirm.textContent = "Confirm Date ❤️";
+
+    goToStep(5);
+    fireConfetti(true);
+  }
+
+  btnConfirm.addEventListener("click", handleConfirm);
+
+  // Keyboard support: Enter to advance on active steps
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "BUTTON" || tag === "A") return;
+
+    if (state.currentStep === 1) {
+      btnYes.click();
+    } else if (state.currentStep === 2 && state.selectedDate) {
+      btnNextDate.click();
+    } else if (state.currentStep === 3 && getEffectiveTime() && getEffectivePlace()) {
+      btnNextTimePlace.click();
+    } else if (state.currentStep === 4) {
+      handleConfirm();
+    }
+  });
+
+  // Initialize
+  initFloatingHearts();
+  renderDates();
+  renderRadioOptions(timeGrid, TIME_OPTIONS, (val) => {
+    state.selectedTime = val;
+    updateTimePlaceNextButton();
+  });
+  renderRadioOptions(placeGrid, SURAT_PLACE_OPTIONS, (val) => {
+    state.selectedPlace = val;
+    updateTimePlaceNextButton();
+  });
+  renderBringChips();
+})();
