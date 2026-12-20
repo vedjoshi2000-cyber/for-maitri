@@ -100,6 +100,7 @@
   const sadText = document.getElementById("sad-text");
   const cryingVideoBox = document.getElementById("crying-video-box");
   const cryingVideo = document.getElementById("crying-video");
+  const sadAudio = document.getElementById("sad-audio");
 
   const dateGrid = document.getElementById("date-grid");
   const btnBack1 = document.getElementById("btn-back-1");
@@ -405,13 +406,14 @@
     if (state.noClicks > 3) {
       cryingVideoBox.hidden = false;
       if (cryingVideo) {
-        cryingVideo.muted = false;
+        cryingVideo.muted = true;
         cryingVideo.currentTime = 0;
-        const playPromise = cryingVideo.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            playCryingSound();
-          });
+        cryingVideo.play().catch(() => {});
+      }
+      if (sadAudio) {
+        if (sadAudio.paused) {
+          sadAudio.currentTime = 0;
+          sadAudio.play().catch(() => {});
         }
       }
       if (state.noClicks > 4) {
@@ -434,6 +436,10 @@
     if (cryingVideo) {
       cryingVideo.pause();
       cryingVideo.currentTime = 0;
+    }
+    if (sadAudio) {
+      sadAudio.pause();
+      sadAudio.currentTime = 0;
     }
     cryingVideoBox.hidden = true;
     fireConfetti(false);
