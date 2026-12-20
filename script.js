@@ -114,7 +114,7 @@
     songIntro.classList.add("is-hiding");
     setTimeout(() => {
       songIntro.hidden = true;
-    }, 320);
+    }, 420);
   }
 
   if (btnPlaySong) {

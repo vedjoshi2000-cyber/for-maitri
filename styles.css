@@ -230,7 +230,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Opening Song Prompt Overlay */
+/* Opening Song Prompt Pop-up */
 .song-intro-overlay {
   position: fixed;
   inset: 0;
@@ -239,10 +239,11 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px 16px;
-  background: rgba(255, 245, 247, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  transition: opacity 0.35s ease;
+  background: rgba(46, 18, 28, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 1;
+  transition: opacity 0.42s ease;
 }
 
 .song-intro-overlay[hidden] {
@@ -256,14 +257,31 @@ body {
 
 .song-intro-card {
   width: 100%;
-  max-width: 440px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid var(--card-border);
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1.5px solid var(--rose-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 34px 24px;
+  box-shadow: 0 28px 70px rgba(46, 18, 28, 0.28);
+  padding: 32px 24px;
   text-align: center;
-  animation: fadeSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: popupEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+}
+
+.song-intro-overlay.is-hiding .song-intro-card {
+  opacity: 0;
+  transform: scale(0.9) translateY(-12px);
+}
+
+@keyframes popupEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.84) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .song-intro-icon {
