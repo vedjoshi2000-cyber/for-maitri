@@ -10,12 +10,12 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
   <script
     src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"
     defer
   ></script>
-  <script src="script.js?v=20261221b" defer></script>
+  <script src="script.js?v=20261222a" defer></script>
 </head>
 <body>
   <!-- Background music for the whole website -->
@@ -78,13 +78,14 @@
 
   <main class="page-wrapper">
     <div class="main-card" role="region" aria-live="polite">
-      <!-- Progress indicator (shown on steps 2-4) -->
+      <!-- Progress indicator (shown on steps 2-5) -->
       <div class="step-indicator" id="step-indicator" hidden>
         <span class="step-dot" data-step="1"></span>
         <span class="step-dot" data-step="2"></span>
         <span class="step-dot" data-step="3"></span>
         <span class="step-dot" data-step="4"></span>
         <span class="step-dot" data-step="5"></span>
+        <span class="step-dot" data-step="6"></span>
       </div>
 
       <!-- STEP 1: The Ask -->
@@ -168,14 +169,13 @@
         </div>
       </section>
 
-      <!-- STEP 3: Time & Place in Surat -->
-      <section class="step-section" id="step-3" aria-labelledby="time-place-heading" hidden>
-        <p class="eyebrow">When &amp; Where in Surat 📍</p>
-        <h2 class="section-title" id="time-place-heading">Pick a time &amp; spot in Surat</h2>
-        <p class="section-subtitle">Choose what feels best — or type your own favorite place!</p>
+      <!-- STEP 3: Time Selection -->
+      <section class="step-section" id="step-3" aria-labelledby="time-heading" hidden>
+        <p class="eyebrow">Pick a time ⏰</p>
+        <h2 class="section-title" id="time-heading">What time works best for you?</h2>
+        <p class="section-subtitle">Choose a vibe or type your own preferred time</p>
 
         <div class="subsection-block">
-          <p class="subsection-label">⏰ What time works best?</p>
           <div class="time-grid" id="time-grid" role="radiogroup" aria-label="Preferred time">
             <!-- Populated by script.js -->
           </div>
@@ -189,7 +189,37 @@
           />
         </div>
 
-        <div class="subsection-block">
+        <div class="nav-actions">
+          <button type="button" class="btn btn-ghost" id="btn-back-to-date">
+            ← Back
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-next-time" disabled>
+            Next →
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Place or Plan in Surat -->
+      <section class="step-section" id="step-4" aria-labelledby="plan-heading" hidden>
+        <p class="eyebrow">Where in Surat 📍</p>
+        <h2 class="section-title" id="plan-heading">Do you want to pick the place, or should I?</h2>
+        <p class="section-subtitle">Totally up to you — either way it's going to be special ✨</p>
+
+        <div class="choice-pair" id="picker-choice" role="radiogroup" aria-label="Who picks the place">
+          <button type="button" class="choice-card" data-picker="she" role="radio" aria-checked="false">
+            <span class="choice-icon" aria-hidden="true">📍</span>
+            <span class="choice-title">I'll pick the place</span>
+            <span class="choice-sub">Let me choose our Surat spot</span>
+          </button>
+          <button type="button" class="choice-card" data-picker="me" role="radio" aria-checked="false">
+            <span class="choice-icon" aria-hidden="true">✨</span>
+            <span class="choice-title">You pick for us!</span>
+            <span class="choice-sub">Surprise me with the plan</span>
+          </button>
+        </div>
+
+        <!-- Branch A: She picks the Surat place -->
+        <div class="branch-panel" id="branch-she-picks" hidden>
           <p class="subsection-label">📍 Where in Surat should we go?</p>
           <div class="place-grid" id="place-grid" role="radiogroup" aria-label="Date spots in Surat">
             <!-- Populated by script.js -->
@@ -204,18 +234,73 @@
           />
         </div>
 
+        <!-- Branch B: You pick -> Roam or Food -->
+        <div class="branch-panel" id="branch-you-pick" hidden>
+          <p class="subsection-label">💭 What are you in the mood for?</p>
+          <div class="choice-pair" id="vibe-choice" role="radiogroup" aria-label="Roam or Food">
+            <button type="button" class="choice-card" data-vibe="roam" role="radio" aria-checked="false">
+              <span class="choice-icon" aria-hidden="true">🛵</span>
+              <span class="choice-title">Want to Roam</span>
+              <span class="choice-sub">Go on a nice drive &amp; explore</span>
+            </button>
+            <button type="button" class="choice-card" data-vibe="food" role="radio" aria-checked="false">
+              <span class="choice-icon" aria-hidden="true">🍽️</span>
+              <span class="choice-title">Grab Food</span>
+              <span class="choice-sub">Eat something yummy together</span>
+            </button>
+          </div>
+
+          <!-- Sub-branch B1: Roam -> Scooty Long Drive -->
+          <div class="sub-branch-panel" id="branch-roam" hidden>
+            <div class="scooty-card">
+              <div class="scooty-emoji" aria-hidden="true">🛵💕</div>
+              <p class="scooty-question">
+                I would love a <strong>long drive on scooty</strong> around Surat with you — are you fine with that?
+              </p>
+              <div class="scooty-options" id="scooty-options" role="radiogroup" aria-label="Scooty long drive preference">
+                <button type="button" class="option-card" data-scooty="Yes, I'd love a scooty long drive! 🛵" role="radio" aria-checked="false">
+                  <span class="option-icon" aria-hidden="true">🥰</span>
+                  <span>Yes, I'm in!</span>
+                  <span class="option-sub">Long drive on scooty</span>
+                </button>
+                <button type="button" class="option-card" data-scooty="Prefer another way to roam (cab/walk)" role="radio" aria-checked="false">
+                  <span class="option-icon" aria-hidden="true">🚶‍♀️</span>
+                  <span>Something else</span>
+                  <span class="option-sub">Walk / cab instead</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-branch B2: Food -> Categories -->
+          <div class="sub-branch-panel" id="branch-food" hidden>
+            <p class="subsection-label">😋 What kind of food are you craving?</p>
+            <div class="food-grid" id="food-grid" role="group" aria-label="Food categories">
+              <!-- Populated by script.js -->
+            </div>
+            <input
+              type="text"
+              id="custom-food"
+              class="text-input"
+              placeholder="Any specific craving or favorite spot? (optional)"
+              maxlength="140"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
         <div class="nav-actions">
-          <button type="button" class="btn btn-ghost" id="btn-back-to-date">
+          <button type="button" class="btn btn-ghost" id="btn-back-to-time">
             ← Back
           </button>
-          <button type="button" class="btn btn-primary" id="btn-next-time-place" disabled>
+          <button type="button" class="btn btn-primary" id="btn-next-plan" disabled>
             Next →
           </button>
         </div>
       </section>
 
-      <!-- STEP 4: What Should I Bring? -->
-      <section class="step-section" id="step-4" aria-labelledby="bring-heading" hidden>
+      <!-- STEP 5: What Should I Bring? -->
+      <section class="step-section" id="step-5" aria-labelledby="bring-heading" hidden>
         <p class="eyebrow">Almost there ✨</p>
         <h2 class="section-title" id="bring-heading">What should I bring on our date?</h2>
         <p class="section-subtitle">Pick as many as you want (no wrong answers!)</p>
@@ -239,7 +324,7 @@
         </div>
 
         <div class="nav-actions">
-          <button type="button" class="btn btn-ghost" id="btn-back-to-place">
+          <button type="button" class="btn btn-ghost" id="btn-back-to-plan">
             ← Back
           </button>
           <button type="button" class="btn btn-primary" id="btn-confirm">
@@ -248,8 +333,8 @@
         </div>
       </section>
 
-      <!-- STEP 5: Confirmation Screen -->
-      <section class="step-section" id="step-5" aria-labelledby="confirm-heading" hidden>
+      <!-- STEP 6: Confirmation Screen -->
+      <section class="step-section" id="step-6" aria-labelledby="confirm-heading" hidden>
         <div class="confirm-badge" aria-hidden="true">💖</div>
         <p class="eyebrow">Officially booked</p>
         <h2 class="section-title" id="confirm-heading">It's a date, Maitri!</h2>
@@ -267,7 +352,7 @@
             <span class="summary-value" id="summary-time">—</span>
           </div>
           <div class="summary-row">
-            <span class="summary-label">📍 Where (Surat)</span>
+            <span class="summary-label">📍 Plan (Surat)</span>
             <span class="summary-value" id="summary-place">—</span>
           </div>
           <div class="summary-row">

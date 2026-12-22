@@ -44,6 +44,17 @@
     { id: "Surprise Me in Surat!", icon: "🎁", label: "Surprise Me", sub: "Anywhere in Surat" },
   ];
 
+  const FOOD_CATEGORIES = [
+    { id: "Chaat", icon: "🥙", label: "Chaat" },
+    { id: "Chinese", icon: "🥡", label: "Chinese" },
+    { id: "Indian", icon: "🍛", label: "Indian" },
+    { id: "Pizza", icon: "🍕", label: "Pizza" },
+    { id: "Café / Coffee", icon: "☕", label: "Café / Coffee" },
+    { id: "Desserts / Ice Cream", icon: "🍨", label: "Desserts" },
+    { id: "Street Food", icon: "🌮", label: "Street Food" },
+    { id: "Surprise Me", icon: "✨", label: "Surprise Me" },
+  ];
+
   const BRING_OPTIONS = [
     { id: "Flowers", icon: "💐", label: "Flowers" },
     { id: "Chocolates", icon: "🍫", label: "Chocolates" },
@@ -73,8 +84,13 @@
     selectedDate: null,
     selectedTime: "",
     customTime: "",
+    pickerChoice: "", // "she" | "me"
     selectedPlace: "",
     customPlace: "",
+    vibeChoice: "", // "roam" | "food"
+    scootyAnswer: "",
+    selectedFoods: new Set(),
+    customFood: "",
     selectedBring: new Set(),
     customNote: "",
     isSubmitting: false,
@@ -89,6 +105,7 @@
     3: document.getElementById("step-3"),
     4: document.getElementById("step-4"),
     5: document.getElementById("step-5"),
+    6: document.getElementById("step-6"),
   };
 
   const polaroidStack = document.getElementById("polaroid-stack");
@@ -188,14 +205,26 @@
 
   const timeGrid = document.getElementById("time-grid");
   const customTimeInput = document.getElementById("custom-time");
+  const btnBackToDate = document.getElementById("btn-back-to-date");
+  const btnNextTime = document.getElementById("btn-next-time");
+
+  const pickerChoiceEl = document.getElementById("picker-choice");
+  const branchShePicks = document.getElementById("branch-she-picks");
+  const branchYouPick = document.getElementById("branch-you-pick");
   const placeGrid = document.getElementById("place-grid");
   const customPlaceInput = document.getElementById("custom-place");
-  const btnBackToDate = document.getElementById("btn-back-to-date");
-  const btnNextTimePlace = document.getElementById("btn-next-time-place");
+  const vibeChoiceEl = document.getElementById("vibe-choice");
+  const branchRoam = document.getElementById("branch-roam");
+  const scootyOptionsEl = document.getElementById("scooty-options");
+  const branchFood = document.getElementById("branch-food");
+  const foodGrid = document.getElementById("food-grid");
+  const customFoodInput = document.getElementById("custom-food");
+  const btnBackToTime = document.getElementById("btn-back-to-time");
+  const btnNextPlan = document.getElementById("btn-next-plan");
 
   const chipsGrid = document.getElementById("chips-grid");
   const customNoteInput = document.getElementById("custom-note");
-  const btnBackToPlace = document.getElementById("btn-back-to-place");
+  const btnBackToPlan = document.getElementById("btn-back-to-plan");
   const btnConfirm = document.getElementById("btn-confirm");
 
   const summaryDate = document.getElementById("summary-date");
@@ -307,7 +336,7 @@
       section.classList.toggle("is-active", active);
     });
 
-    if (stepNumber >= 2 && stepNumber <= 4) {
+    if (stepNumber >= 2 && stepNumber <= 5) {
       stepIndicator.hidden = false;
       stepDots.forEach((dot) => {
         const dotStep = Number(dot.dataset.step);
@@ -377,8 +406,74 @@
     return state.customPlace.trim() || state.selectedPlace;
   }
 
-  function updateTimePlaceNextButton() {
-    btnNextTimePlace.disabled = !(getEffectiveTime() && getEffectivePlace());
+  function updateTimeNextButton() {
+    btnNextTime.disabled = !getEffectiveTime();
+  }
+
+  function isPlanComplete() {
+    if (state.pickerChoice === "she") {
+      return Boolean(getEffectivePlace());
+    }
+    if (state.pickerChoice === "me") {
+      if (state.vibeChoice === "roam") {
+        return Boolean(state.scootyAnswer);
+      }
+      if (state.vibeChoice === "food") {
+        return state.selectedFoods.size > 0 || Boolean(state.customFood.trim());
+      }
+    }
+    return false;
+  }
+
+  function updatePlanNextButton() {
+    btnNextPlan.disabled = !isPlanComplete();
+  }
+
+  function getPlanSummaryText() {
+    if (state.pickerChoice === "she") {
+      return `${getEffectivePlace()} (picked by Maitri)`;
+    }
+    if (state.vibeChoice === "roam") {
+      return `Roam around Surat — ${state.scootyAnswer}`;
+    }
+    if (state.vibeChoice === "food") {
+      const cats = Array.from(state.selectedFoods);
+      const custom = state.customFood.trim();
+      const parts = [];
+      if (cats.length > 0) parts.push(cats.join(", "));
+      if (custom) parts.push(custom);
+      return `Food in Surat: ${parts.join(" • ")}`;
+    }
+    return "Surat";
+  }
+
+  function renderFoodChips() {
+    if (!foodGrid) return;
+    foodGrid.innerHTML = "";
+    FOOD_CATEGORIES.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn";
+      btn.setAttribute("aria-pressed", "false");
+      btn.innerHTML = `
+        <span class="chip-icon" aria-hidden="true">${opt.icon}</span>
+        <span>${opt.label}</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        const selected = !state.selectedFoods.has(opt.id);
+        if (selected) {
+          state.selectedFoods.add(opt.id);
+        } else {
+          state.selectedFoods.delete(opt.id);
+        }
+        btn.classList.toggle("is-selected", selected);
+        btn.setAttribute("aria-pressed", String(selected));
+        updatePlanNextButton();
+      });
+
+      foodGrid.appendChild(btn);
+    });
   }
 
   function renderRadioOptions(container, options, onSelect) {
@@ -542,25 +637,85 @@
     goToStep(3);
   });
 
-  // Step 3: Time & Place in Surat
+  // Step 3: Time Selection
   customTimeInput.addEventListener("input", () => {
     state.customTime = customTimeInput.value;
-    updateTimePlaceNextButton();
-  });
-
-  customPlaceInput.addEventListener("input", () => {
-    state.customPlace = customPlaceInput.value;
-    updateTimePlaceNextButton();
+    updateTimeNextButton();
   });
 
   btnBackToDate.addEventListener("click", () => goToStep(2));
-  btnNextTimePlace.addEventListener("click", () => {
-    if (!getEffectiveTime() || !getEffectivePlace()) return;
+  btnNextTime.addEventListener("click", () => {
+    if (!getEffectiveTime()) return;
     goToStep(4);
   });
 
-  // Step 4: What to bring & Submit
-  btnBackToPlace.addEventListener("click", () => goToStep(3));
+  // Step 4: Place or Plan in Surat
+  if (pickerChoiceEl) {
+    Array.from(pickerChoiceEl.querySelectorAll(".choice-card")).forEach((card) => {
+      card.addEventListener("click", () => {
+        state.pickerChoice = card.dataset.picker;
+        Array.from(pickerChoiceEl.querySelectorAll(".choice-card")).forEach((c) => {
+          const match = c === card;
+          c.classList.toggle("is-selected", match);
+          c.setAttribute("aria-checked", String(match));
+        });
+        branchShePicks.hidden = state.pickerChoice !== "she";
+        branchYouPick.hidden = state.pickerChoice !== "me";
+        updatePlanNextButton();
+      });
+    });
+  }
+
+  customPlaceInput.addEventListener("input", () => {
+    state.customPlace = customPlaceInput.value;
+    updatePlanNextButton();
+  });
+
+  if (vibeChoiceEl) {
+    Array.from(vibeChoiceEl.querySelectorAll(".choice-card")).forEach((card) => {
+      card.addEventListener("click", () => {
+        state.vibeChoice = card.dataset.vibe;
+        Array.from(vibeChoiceEl.querySelectorAll(".choice-card")).forEach((c) => {
+          const match = c === card;
+          c.classList.toggle("is-selected", match);
+          c.setAttribute("aria-checked", String(match));
+        });
+        branchRoam.hidden = state.vibeChoice !== "roam";
+        branchFood.hidden = state.vibeChoice !== "food";
+        updatePlanNextButton();
+      });
+    });
+  }
+
+  if (scootyOptionsEl) {
+    Array.from(scootyOptionsEl.querySelectorAll(".option-card")).forEach((card) => {
+      card.addEventListener("click", () => {
+        state.scootyAnswer = card.dataset.scooty;
+        Array.from(scootyOptionsEl.querySelectorAll(".option-card")).forEach((c) => {
+          const match = c === card;
+          c.classList.toggle("is-selected", match);
+          c.setAttribute("aria-checked", String(match));
+        });
+        updatePlanNextButton();
+      });
+    });
+  }
+
+  if (customFoodInput) {
+    customFoodInput.addEventListener("input", () => {
+      state.customFood = customFoodInput.value;
+      updatePlanNextButton();
+    });
+  }
+
+  btnBackToTime.addEventListener("click", () => goToStep(3));
+  btnNextPlan.addEventListener("click", () => {
+    if (!isPlanComplete()) return;
+    goToStep(5);
+  });
+
+  // Step 5: What to bring & Submit
+  btnBackToPlan.addEventListener("click", () => goToStep(4));
 
   async function handleConfirm() {
     if (state.isSubmitting) return;
@@ -569,7 +724,7 @@
 
     const selectedDateText = state.selectedDate ? state.selectedDate.full : "Not selected";
     const selectedTimeText = getEffectiveTime() || "Flexible";
-    const selectedPlaceText = getEffectivePlace() || "Surat";
+    const planSummaryText = getPlanSummaryText();
     const bringList = Array.from(state.selectedBring);
     const whatToBringText = bringList.length > 0 ? bringList.join(", ") : "Just good vibes ✨";
     const customNoteText = state.customNote || "None";
@@ -590,7 +745,11 @@
           subject: "Maitri said YES to the date! ❤️",
           selected_date: selectedDateText,
           selected_time: selectedTimeText,
-          selected_place: `${selectedPlaceText} (Surat)`,
+          place_decision: state.pickerChoice === "she" ? "Maitri picked the place" : "You pick the plan",
+          selected_place: planSummaryText,
+          roam_or_food: state.pickerChoice === "me" ? state.vibeChoice : "N/A",
+          scooty_drive_ok: state.vibeChoice === "roam" ? state.scootyAnswer : "N/A",
+          food_categories: state.vibeChoice === "food" ? (Array.from(state.selectedFoods).join(", ") || state.customFood || "None") : "N/A",
           what_to_bring: whatToBringText,
           custom_note: customNoteText,
           no_button_clicks: state.noClicks,
@@ -604,7 +763,7 @@
 
     summaryDate.textContent = selectedDateText;
     summaryTime.textContent = selectedTimeText;
-    summaryPlace.textContent = selectedPlaceText;
+    summaryPlace.textContent = planSummaryText;
     summaryBring.textContent = whatToBringText;
     if (state.customNote) {
       summaryNote.textContent = state.customNote;
@@ -621,7 +780,7 @@
       "Hey! I said YES to our date ❤️",
       `📅 Date: ${selectedDateText}`,
       `⏰ Time: ${selectedTimeText}`,
-      `📍 Place: ${selectedPlaceText} (Surat)`,
+      `📍 Plan (Surat): ${planSummaryText}`,
       `🎁 Bring: ${whatToBringText}`,
     ];
     if (state.customNote) {
@@ -633,7 +792,7 @@
     btnConfirm.disabled = false;
     btnConfirm.textContent = "Confirm Date ❤️";
 
-    goToStep(5);
+    goToStep(6);
     fireConfetti(true);
   }
 
@@ -654,9 +813,11 @@
       btnYes.click();
     } else if (state.currentStep === 2 && state.selectedDate) {
       btnNextDate.click();
-    } else if (state.currentStep === 3 && getEffectiveTime() && getEffectivePlace()) {
-      btnNextTimePlace.click();
-    } else if (state.currentStep === 4) {
+    } else if (state.currentStep === 3 && getEffectiveTime()) {
+      btnNextTime.click();
+    } else if (state.currentStep === 4 && isPlanComplete()) {
+      btnNextPlan.click();
+    } else if (state.currentStep === 5) {
       handleConfirm();
     }
   });
@@ -666,11 +827,12 @@
   renderDates();
   renderRadioOptions(timeGrid, TIME_OPTIONS, (val) => {
     state.selectedTime = val;
-    updateTimePlaceNextButton();
+    updateTimeNextButton();
   });
   renderRadioOptions(placeGrid, SURAT_PLACE_OPTIONS, (val) => {
     state.selectedPlace = val;
-    updateTimePlaceNextButton();
+    updatePlanNextButton();
   });
+  renderFoodChips();
   renderBringChips();
 })();
