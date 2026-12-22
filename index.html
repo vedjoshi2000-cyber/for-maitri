@@ -10,12 +10,12 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261222a" />
+  <link rel="stylesheet" href="styles.css?v=20261222b" />
   <script
     src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"
     defer
   ></script>
-  <script src="script.js?v=20261222a" defer></script>
+  <script src="script.js?v=20261222b" defer></script>
 </head>
 <body>
   <!-- Background music for the whole website -->
@@ -218,9 +218,9 @@
           </button>
         </div>
 
-        <!-- Branch A: She picks the Surat place -->
-        <div class="branch-panel" id="branch-she-picks" hidden>
-          <p class="subsection-label">📍 Where in Surat should we go?</p>
+        <!-- Branch A: You pick -> Surat places -->
+        <div class="branch-panel" id="branch-you-pick-place" hidden>
+          <p class="subsection-label">📍 Pick a spot in Surat</p>
           <div class="place-grid" id="place-grid" role="radiogroup" aria-label="Date spots in Surat">
             <!-- Populated by script.js -->
           </div>
@@ -234,8 +234,8 @@
           />
         </div>
 
-        <!-- Branch B: You pick -> Roam or Food -->
-        <div class="branch-panel" id="branch-you-pick" hidden>
+        <!-- Branch B: She picks -> Roam or Food -->
+        <div class="branch-panel" id="branch-she-picks-vibe" hidden>
           <p class="subsection-label">💭 What are you in the mood for?</p>
           <div class="choice-pair" id="vibe-choice" role="radiogroup" aria-label="Roam or Food">
             <button type="button" class="choice-card" data-vibe="roam" role="radio" aria-checked="false">

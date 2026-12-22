@@ -209,8 +209,8 @@
   const btnNextTime = document.getElementById("btn-next-time");
 
   const pickerChoiceEl = document.getElementById("picker-choice");
-  const branchShePicks = document.getElementById("branch-she-picks");
-  const branchYouPick = document.getElementById("branch-you-pick");
+  const branchYouPickPlace = document.getElementById("branch-you-pick-place");
+  const branchShePicksVibe = document.getElementById("branch-she-picks-vibe");
   const placeGrid = document.getElementById("place-grid");
   const customPlaceInput = document.getElementById("custom-place");
   const vibeChoiceEl = document.getElementById("vibe-choice");
@@ -411,10 +411,10 @@
   }
 
   function isPlanComplete() {
-    if (state.pickerChoice === "she") {
+    if (state.pickerChoice === "me") {
       return Boolean(getEffectivePlace());
     }
-    if (state.pickerChoice === "me") {
+    if (state.pickerChoice === "she") {
       if (state.vibeChoice === "roam") {
         return Boolean(state.scootyAnswer);
       }
@@ -430,8 +430,8 @@
   }
 
   function getPlanSummaryText() {
-    if (state.pickerChoice === "she") {
-      return `${getEffectivePlace()} (picked by Maitri)`;
+    if (state.pickerChoice === "me") {
+      return `${getEffectivePlace()} (picked by you)`;
     }
     if (state.vibeChoice === "roam") {
       return `Roam around Surat — ${state.scootyAnswer}`;
@@ -659,8 +659,8 @@
           c.classList.toggle("is-selected", match);
           c.setAttribute("aria-checked", String(match));
         });
-        branchShePicks.hidden = state.pickerChoice !== "she";
-        branchYouPick.hidden = state.pickerChoice !== "me";
+        branchYouPickPlace.hidden = state.pickerChoice !== "me";
+        branchShePicksVibe.hidden = state.pickerChoice !== "she";
         updatePlanNextButton();
       });
     });
@@ -745,9 +745,9 @@
           subject: "Maitri said YES to the date! ❤️",
           selected_date: selectedDateText,
           selected_time: selectedTimeText,
-          place_decision: state.pickerChoice === "she" ? "Maitri picked the place" : "You pick the plan",
+          place_decision: state.pickerChoice === "she" ? "Maitri picked (Roam/Food)" : "You pick the place",
           selected_place: planSummaryText,
-          roam_or_food: state.pickerChoice === "me" ? state.vibeChoice : "N/A",
+          roam_or_food: state.pickerChoice === "she" ? state.vibeChoice : "N/A",
           scooty_drive_ok: state.vibeChoice === "roam" ? state.scootyAnswer : "N/A",
           food_categories: state.vibeChoice === "food" ? (Array.from(state.selectedFoods).join(", ") || state.customFood || "None") : "N/A",
           what_to_bring: whatToBringText,
